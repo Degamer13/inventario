@@ -818,23 +818,29 @@ class SalidaIndex extends Component
             fn ($s) => trim((string) $s->proyecto) !== '' ? $s->proyecto : 'Sin proyecto'
         );
 
+        // El filtro muestra TODOS los proyectos del catálogo (aunque no
+        // tengan salidas aún) más los valores antiguos guardados.
+        $proyectosCatalogo = Proyecto::where('activo', true)
+            ->orderByRaw('CAST(codigo AS UNSIGNED)')
+            ->get()
+            ->pluck('codigo_nombre');
+
+        $proyectosAntiguos = Salida::whereNotNull('proyecto')
+            ->where('proyecto', '!=', '')
+            ->distinct()
+            ->pluck('proyecto');
+
+        $proyectosFiltro = $proyectosCatalogo
+            ->toBase()
+            ->concat($proyectosAntiguos->toBase())
+            ->filter(fn ($v) => !empty($v))
+            ->unique()
+            ->values();
+
         return view('livewire.salidas.salida-index', [
             'salidas' => $salidas,
             'salidasAgrupadas' => $salidasAgrupadas,
-            // El filtro muestra TODOS los proyectos del catálogo (aunque no
-            // tengan salidas aún) más los valores antiguos guardados.
-            'proyectosFiltro' => Proyecto::where('activo', true)
-                ->orderByRaw('CAST(codigo AS UNSIGNED)')
-                ->get()
-                ->map->codigo_nombre
-                ->merge(
-                    Salida::whereNotNull('proyecto')
-                        ->where('proyecto', '!=', '')
-                        ->distinct()
-                        ->pluck('proyecto')
-                )
-                ->unique()
-                ->values(),
+            'proyectosFiltro' => $proyectosFiltro,
         ]);
     }
 
