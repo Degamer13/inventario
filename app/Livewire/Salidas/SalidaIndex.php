@@ -818,25 +818,27 @@ class SalidaIndex extends Component
             fn ($s) => trim((string) $s->proyecto) !== '' ? $s->proyecto : 'Sin proyecto'
         );
 
-        return view('livewire.salidas.salida-index', [
-            'salidas' => $salidas,
-            'salidasAgrupadas' => $salidasAgrupadas,
-            // El filtro muestra TODOS los proyectos del catálogo (aunque no
-            // tengan salidas aún) más los valores antiguos guardados.
-            'proyectosFiltro' => Proyecto::where('activo', true)
-                ->orderByRaw('CAST(codigo AS UNSIGNED)')
-                ->get()
-                ->map->codigo_nombre
-                ->merge(
-                    Salida::whereNotNull('proyecto')
-                        ->where('proyecto', '!=', '')
-                        ->distinct()
-                        ->pluck('proyecto')
-                )
-                ->unique()
-                ->values(),
-        ]);
+       return view('livewire.salidas.salida-index', [
+    'salidas' => $salidas,
+    'salidasAgrupadas' => $salidasAgrupadas,
+    // El filtro muestra TODOS los proyectos del catálogo (aunque no
+    // tengan salidas aún) más los valores antiguos guardados.
+   'proyectosFiltro' => Proyecto::where('activo', true)
+    ->orderByRaw('CAST(codigo AS UNSIGNED)')
+    ->get()
+    ->map(fn ($proyecto) => $proyecto->codigo_nombre)
+    ->concat(
+        Salida::whereNotNull('proyecto')
+            ->where('proyecto', '!=', '')
+            ->distinct()
+            ->pluck('proyecto')
+    )
+    ->filter()
+
+    ->values(),
+]);
     }
+    //hello
 
     public function exportPdf($salidaId)
     {
@@ -873,3 +875,4 @@ class SalidaIndex extends Component
         );
     }
 }
+
