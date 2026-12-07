@@ -1,23 +1,56 @@
 <div class="p-6 bg-gray-50 dark:bg-neutral-700 min-h-screen text-gray-900 dark:text-gray-100">
 
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-4 space-y-2 md:space-y-0">
-        <div class="flex w-full md:w-1/2 space-x-2">
-            <input type="text" wire:model.defer="search" placeholder="Buscar N° de Control, Proyecto, Origen o Destino..."
-                   class="w-full rounded border border-gray-300 dark:border-neutral-700 focus:border-indigo-500 focus:ring focus:ring-indigo-200 dark:focus:ring-indigo-500 dark:focus:border-indigo-400 px-3 py-2 bg-white dark:bg-neutral-900 text-gray-900 dark:text-gray-100" />
+    <div class="flex flex-col gap-4 mb-4">
+        {{-- Fila de búsqueda y acción principal --}}
+        <div class="flex flex-col sm:flex-row items-stretch gap-3">
+            <div class="relative flex-1 min-w-0">
+                <span class="absolute inset-y-0 left-3 flex items-center text-gray-400 pointer-events-none"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M16.65 16.65a7.5 7.5 0 111.414-1.414l4.35 4.35z" /></svg></span>
+                <input type="text" wire:model.defer="search" wire:keydown.enter="searchSalidas" placeholder="Buscar N° de Control, Proyecto, Origen o Destino..."
+                       class="w-full pl-10 rounded-xl border border-gray-300 dark:border-neutral-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-300 dark:focus:ring-indigo-600 dark:focus:border-indigo-400 px-3 py-2.5 bg-white dark:bg-neutral-900 text-gray-900 dark:text-gray-100 shadow-sm transition" />
+            </div>
 
-            <button type="button" wire:click="searchSalidas" class="flex items-center px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 dark:hover:bg-neutral-700">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M16.65 16.65a7.5 7.5 0 111.414-1.414l4.35 4.35z" />
-                </svg>
-                Buscar
-            </button>
+            <div class="flex gap-3 shrink-0">
+                <button type="button" wire:click="searchSalidas" class="flex items-center justify-center px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-indigo-500 text-white rounded-xl hover:from-indigo-700 hover:to-indigo-600 shadow hover:shadow-md transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M16.65 16.65a7.5 7.5 0 111.414-1.414l4.35 4.35z" />
+                    </svg>
+                    Buscar
+                </button>
+
+                @can('create salida')
+                    <button wire:click="openModal" class="px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-indigo-500 text-white rounded-xl hover:from-indigo-700 hover:to-indigo-600 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition font-semibold">
+                        + Nuevo Registro
+                    </button>
+                @endcan
+            </div>
         </div>
 
-        @can('create salida')
-            <button wire:click="openModal" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition duration-150 shadow-md">
-                + Nuevo Registro
-            </button>
-        @endcan
+        {{-- Fila de filtros con su espacio --}}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl">
+            <div>
+                <label class="block text-xs font-medium mb-1.5 text-gray-600 dark:text-gray-300">Empresa:</label>
+                <div class="relative">
+                    <select wire:model.live="filtroTipo" class="w-full appearance-none cursor-pointer rounded-xl border border-gray-300 dark:border-neutral-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-300 dark:focus:ring-indigo-600 dark:focus:border-indigo-400 px-3 py-2.5 pr-8 bg-white dark:bg-neutral-900 text-gray-900 dark:text-gray-100 text-sm shadow-sm transition hover:border-indigo-400">
+                        <option value="">-- Tipo (Todos) --</option>
+                        <option value="fabweld">Fabweld</option>
+                        <option value="sarcos_porras">Sarcos Porras</option>
+                    </select>
+                    <span class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-gray-400 text-[10px]">▼</span>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-medium mb-1.5 text-gray-600 dark:text-gray-300">Proyecto:</label>
+                <div class="relative">
+                    <select wire:model.live="filtroProyecto" class="w-full appearance-none cursor-pointer rounded-xl border border-gray-300 dark:border-neutral-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-300 dark:focus:ring-indigo-600 dark:focus:border-indigo-400 px-3 py-2.5 pr-8 bg-white dark:bg-neutral-900 text-gray-900 dark:text-gray-100 text-sm shadow-sm transition hover:border-indigo-400">
+                        <option value="">-- Proyecto (Todos) --</option>
+                        @foreach ($proyectosFiltro as $proyectoFiltro)
+                            <option value="{{ $proyectoFiltro }}">{{ $proyectoFiltro }}</option>
+                        @endforeach
+                    </select>
+                    <span class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-gray-400 text-[10px]">▼</span>
+                </div>
+            </div>
+        </div>
     </div>
 
     {{-- Mensajes de Éxito/Error Globales --}}
@@ -34,43 +67,108 @@
 
     {{-- LISTADO DE REGISTROS --}}
     <div class="rounded shadow-lg p-6 w-full bg-white dark:bg-neutral-900 text-gray-900 dark:text-gray-100 mb-6">
-        <div class="overflow-x-auto rounded shadow bg-white dark:bg-neutral-900">
-            <table class="min-w-full divide-y divide-gray-200 dark:divide-neutral-700">
-                <thead class="bg-gray-100 dark:bg-neutral-950">
+        {{-- VISTA MÓVIL: TARJETAS --}}
+        <div class="md:hidden space-y-3 mb-4">
+            @forelse ($salidas as $salida)
+                <div class="rounded-xl border border-gray-200 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800 p-4 shadow-sm">
+                    <div class="flex flex-wrap items-center gap-2 mb-2">
+                        <span class="font-bold text-sm">{{ $salida->n_control }}</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold uppercase {{ $salida->tipo === 'sarcos_porras' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300' : 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300' }}">
+                            {{ $salida->tipo_label }}
+                        </span>
+                    </div>
+                    <div class="text-xs space-y-1 text-gray-600 dark:text-gray-300 mb-3">
+                        <div>📁 Proyecto: {{ $salida->proyecto ?: 'Sin proyecto' }}</div>
+                        <div>🗓️ {{ \Carbon\Carbon::parse($salida->fecha)->format('d/m/Y') }} · Año: {{ $salida->ano }}</div>
+                        <div>📍 Origen: {{ $salida->origen }} → Destino: {{ $salida->destino }}</div>
+                        <div>👤 Entrega: {{ $salida->entregadoPor->name ?? 'N/A' }} · Recibe: {{ $salida->recibidoPor->name ?? 'N/A' }}</div>
+                        @if ($salida->observaciones)
+                            <div>📝 {{ $salida->observaciones }}</div>
+                        @endif
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        @can('edit salida')
+                            <button wire:click="openEditModal({{ $salida->id }})" class="inline-flex items-center px-3 py-1.5 text-xs bg-amber-500 text-white rounded hover:bg-amber-600">✏️ Editar</button>
+                        @endcan
+                        @can('show salida')
+                            <button wire:click="openDetalleModal({{ $salida->id }})" class="inline-flex items-center px-3 py-1.5 text-xs bg-blue-500 text-white rounded hover:bg-blue-600">👁️ Ver</button>
+                        @endcan
+                        @can('pdf salida')
+                            <button wire:click="exportPdf({{ $salida->id }})" class="inline-flex items-center px-3 py-1.5 text-xs bg-red-600 text-white rounded hover:bg-red-700">📄 PDF</button>
+                        @endcan
+                        @can('delete salida')
+                            <button wire:click="confirmDelete({{ $salida->id }})" class="inline-flex items-center px-3 py-1.5 text-xs bg-red-700 text-white rounded hover:bg-red-800">🗑️ Eliminar</button>
+                        @endcan
+                    </div>
+                </div>
+            @empty
+                <p class="text-center text-gray-500 dark:text-gray-400 text-sm">No se encontraron registros de salidas.</p>
+            @endforelse
+        </div>
+
+        {{-- VISTA ESCRITORIO: TABLA --}}
+        <div class="hidden md:block overflow-x-auto rounded-2xl shadow-lg ring-1 ring-gray-200 dark:ring-neutral-700 bg-white dark:bg-neutral-900">
+            <table class="min-w-full text-sm">
+                <thead class="bg-gradient-to-r from-indigo-600 to-indigo-500 dark:from-indigo-800 dark:to-indigo-700 text-white">
                     <tr>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-200 uppercase">N° Control</th>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-200 uppercase">Año</th>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-200 uppercase">Fecha</th>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-200 uppercase">Proyecto</th>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-200 uppercase">Origen</th>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-200 uppercase">Destino</th>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-200 uppercase">Entregado Por</th>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-200 uppercase">Recibido Por</th>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-200 uppercase">Observación</th>
-                        <th class="px-4 py-2 text-right">Acciones</th>
+                        <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider">N° Control</th>
+                        <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider">Empresa</th>
+                        <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider">Fecha</th>
+                        <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider">Proyecto</th>
+                        <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider">Origen → Destino</th>
+                        <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider">Entregado / Recibido</th>
+                        <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider">Observación</th>
+                        <th class="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider">Acciones</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-200 dark:divide-neutral-700">
-                    @forelse ($salidas as $salida)
-                        <tr class="bg-white dark:bg-neutral-900 hover:bg-gray-50 dark:hover:bg-neutral-800">
-                            <td class="px-4 py-2">{{ $salida->n_control }}</td>
-                            <td class="px-4 py-2">{{ $salida->ano }}</td>
-                            <td class="px-4 py-2">{{ \Carbon\Carbon::parse($salida->fecha)->format('d/m/Y') }}</td>
-                            <td class="px-4 py-2">{{ $salida->proyecto }}</td>
-                            <td class="px-4 py-2">{{ $salida->origen }}</td>
-                            <td class="px-4 py-2">{{ $salida->destino }}</td>
-                            <td class="px-4 py-2 text-sm">
-                                <span class="font-semibold">{{ $salida->entregadoPor->name ?? 'N/A' }} ({{ $salida->entregadoPor->cargo ?? 'N/A' }})</span>
+                <tbody class="divide-y divide-gray-100 dark:divide-neutral-800">
+                    @forelse ($salidasAgrupadas as $proyectoNombre => $grupoSalidas)
+                        {{-- Renglón separador por proyecto (carpeta) --}}
+                        <tr class="bg-indigo-100/90 dark:bg-indigo-900/50 border-y border-indigo-200 dark:border-indigo-800">
+                            <td colspan="8" class="px-4 py-2.5 text-sm font-bold uppercase tracking-wide text-indigo-800 dark:text-indigo-200">
+                                📁 Proyecto: {{ $proyectoNombre }} — {{ $grupoSalidas->count() }} salida(s)
                             </td>
-                            <td class="px-4 py-2 text-sm">
-                                <span class="font-semibold">{{ $salida->recibidoPor->name ?? 'N/A' }} ({{ $salida->recibidoPor->cargo ?? 'N/A' }})</span>
+                        </tr>
+                        @foreach ($grupoSalidas as $salida)
+                        <tr class="bg-white dark:bg-neutral-900 even:bg-gray-50/70 dark:even:bg-neutral-800/50 hover:bg-indigo-50 dark:hover:bg-neutral-800 transition-colors">
+                            <td class="px-4 py-3 font-bold">{{ $salida->n_control }}</td>
+                            <td class="px-4 py-3">
+                                <span class="px-2 py-0.5 rounded-full text-xs font-bold uppercase {{ $salida->tipo === 'sarcos_porras' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300' : 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300' }}">
+                                    {{ $salida->tipo_label }}
+                                </span>
                             </td>
-                            <td class="px-4 py-2 text-sm">{{ $salida->observaciones }}</td>
-                            <td class="px-4 py-2 text-right">
-                                <div class="flex justify-end space-x-1">
+                            <td class="px-4 py-3">
+                                <span class="block font-semibold">{{ \Carbon\Carbon::parse($salida->fecha)->format('d/m/Y') }}</span>
+                                <span class="block text-xs text-gray-400 dark:text-gray-500">Año {{ $salida->ano }}</span>
+                            </td>
+                            <td class="px-4 py-3">{{ $salida->proyecto ?: '—' }}</td>
+                            <td class="px-4 py-3">
+                                <span class="block">{{ $salida->origen ?: '—' }}</span>
+                                <span class="block text-xs font-bold text-indigo-500 dark:text-indigo-400">↓ Destino:</span>
+                                <span class="block">{{ $salida->destino ?: '—' }}</span>
+                            </td>
+                            <td class="px-4 py-3 text-sm">
+                                <span class="block"><span class="text-gray-400 dark:text-gray-500">Entrega:</span> {{ $salida->entregadoPor->name ?? 'N/A' }}</span>
+                                <span class="block"><span class="text-gray-400 dark:text-gray-500">Recibe:</span> {{ $salida->recibidoPor->name ?? 'N/A' }}</span>
+                            </td>
+                            <td class="px-4 py-3 text-sm max-w-[180px]">
+                                <span class="block truncate" title="{{ $salida->observaciones }}">{{ $salida->observaciones ?: '—' }}</span>
+                            </td>
+                            <td class="px-4 py-3 text-right">
+                                <div class="flex justify-end gap-1">
+                                    @can('edit salida')
+                                        <button wire:click="openEditModal({{ $salida->id }})"
+                                                class="inline-flex items-center px-2 py-1 text-xs bg-amber-500 text-white rounded-lg hover:bg-amber-600 hover:scale-105 shadow-sm transition"
+                                                title="Editar">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                            </svg>
+                                        </button>
+                                    @endcan
+
                                     @can('show salida')
                                         <button wire:click="openDetalleModal({{ $salida->id }})"
-                                                class="inline-flex items-center px-2 py-1 text-sm bg-blue-500 text-white rounded hover:bg-blue-600 dark:hover:bg-blue-400"
+                                                class="inline-flex items-center px-2 py-1 text-xs bg-blue-500 text-white rounded-lg hover:bg-blue-600 hover:scale-105 shadow-sm transition"
                                                 title="Ver Detalles">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -81,7 +179,7 @@
 
                                     @can('pdf salida')
                                         <button wire:click="exportPdf({{ $salida->id }})"
-                                            class="inline-flex items-center px-2 py-1 text-sm bg-red-600 text-white rounded-md shadow hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-400 transition-all duration-200"
+                                            class="inline-flex items-center px-2 py-1 text-xs bg-red-600 text-white rounded-lg shadow hover:bg-red-700 hover:scale-105 transition"
                                             title="Exportar PDF">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" viewBox="0 0 24 24" fill="currentColor">
                                                 <path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zM6 4h7v4h4v11c0 .55-.45 1-1 1H6c-.55 0-1-.45-1-1V5c0-.55.45-1 1-1zm6 12H9v-2h3c.55 0 1-.45 1-1s-.45-1-1-1h-2v-2h2c.55 0 1-.45 1-1s-.45-1-1-1H9v-2h3c.55 0 1-.45 1-1s-.45-1-1-1H7v2.58l1.41 1.41c.2.2.3.47.3.7s-.1.5-.3.7l-1.41 1.41V16h3c.55 0 1-.45 1-1s-.45-1-1-1z" />
@@ -91,7 +189,7 @@
 
                                     @can('delete salida')
                                         <button wire:click="confirmDelete({{ $salida->id }})"
-                                            class="inline-flex items-center px-2 py-1 text-sm bg-red-600 text-white rounded hover:bg-red-700 dark:hover:bg-red-500"
+                                            class="inline-flex items-center px-2 py-1 text-xs bg-red-700 text-white rounded-lg hover:bg-red-800 hover:scale-105 shadow-sm transition"
                                             title="Eliminar">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 fill-none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -101,9 +199,10 @@
                                 </div>
                             </td>
                         </tr>
+                        @endforeach
                     @empty
                         <tr>
-                            <td colspan="10" class="px-4 py-4 text-center text-gray-500 dark:text-gray-400">
+                            <td colspan="8" class="px-4 py-4 text-center text-gray-500 dark:text-gray-400">
                                 No se encontraron registros de salidas.
                             </td>
                         </tr>
@@ -137,7 +236,7 @@
                     <div x-ref="header" class="bg-white dark:bg-neutral-900 px-4 pt-5 pb-4 sm:p-6 sm:pb-4 border-b border-gray-200 dark:border-neutral-700">
                         <div class="flex justify-between items-center">
                             <h3 class="text-2xl font-bold leading-6 text-gray-900 dark:text-gray-100" id="modal-title">
-                                Registro de Salida de Inventario
+                                {{ $editingId ? 'Editar Salida de Inventario' : 'Registro de Salida de Inventario' }}
                             </h3>
                             <button wire:click="closeModal" type="button" class="text-gray-400 hover:text-gray-500 dark:text-gray-500 dark:hover:text-gray-400">
                                 <span class="sr-only">Cerrar</span>
@@ -146,13 +245,18 @@
                                 </svg>
                             </button>
                         </div>
+                        <div class="mt-3 flex justify-center">
+                            <img src="{{ asset($tipo === 'sarcos_porras' ? 'logo_sarcos.jpg' : 'logo.jpg') }}"
+                                 alt="Logo {{ $tipo === 'sarcos_porras' ? 'Sarcos Porras' : 'Fabweld' }}"
+                                 class="h-16 object-contain">
+                        </div>
                     </div>
 
                     {{-- CONTENEDOR DE SCROLL PARA EL FORMULARIO --}}
                     <div class="px-4 sm:px-6 py-4 overflow-y-auto relative z-20"
                         :style="'max-height: calc(85vh - ' + (headerHeight + footerHeight + 20) + 'px);'">
 
-                        <form id="salidaForm" wire:submit.prevent="store">
+                        <form id="salidaForm" wire:submit.prevent="save">
                             {{-- Datos de Cabecera --}}
                             <h3 class="text-xl font-semibold mb-4 text-indigo-600 dark:text-indigo-400">Datos de Cabecera</h3>
                             <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
@@ -162,13 +266,35 @@
                                     @error('n_control') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                                 </div>
                                 <div>
+                                    <label for="tipo" class="block text-sm font-medium mb-1">Tipo (Empresa): <span class="text-red-500">*</span></label>
+                                    <div class="relative">
+                                        <select id="tipo" wire:model.live="tipo" class="w-full appearance-none cursor-pointer rounded-xl border border-gray-300 dark:border-neutral-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-300 dark:focus:ring-indigo-600 dark:focus:border-indigo-400 px-3 py-2.5 pr-8 bg-white dark:bg-neutral-800 text-gray-900 dark:text-gray-100 shadow-sm transition hover:border-indigo-400">
+                                            <option value="fabweld">Fabweld</option>
+                                            <option value="sarcos_porras">Sarcos Porras</option>
+                                        </select>
+                                        <span class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-gray-400 text-[10px]">▼</span>
+                                    </div>
+                                    @error('tipo') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                                </div>
+                                <div>
                                     <label for="fecha" class="block text-sm font-medium mb-1">Fecha:</label>
                                     <input type="date" id="fecha" wire:model.defer="fecha" class="w-full rounded border border-gray-300 dark:border-neutral-700 focus:border-indigo-500 focus:ring focus:ring-indigo-200 dark:focus:ring-indigo-500 dark:focus:border-indigo-400 px-3 py-2 bg-white dark:bg-neutral-800 text-gray-900 dark:text-gray-100">
                                     @error('fecha') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                                 </div>
                                 <div>
                                     <label for="proyecto" class="block text-sm font-medium mb-1">Proyecto:</label>
-                                    <input type="text" id="proyecto" wire:model.defer="proyecto" class="w-full rounded border border-gray-300 dark:border-neutral-700 focus:border-indigo-500 focus:ring focus:ring-indigo-200 dark:focus:ring-indigo-500 dark:focus:border-indigo-400 px-3 py-2 bg-white dark:bg-neutral-800 text-gray-900 dark:text-gray-100">
+                                    <div class="relative">
+                                        <select id="proyecto" wire:model.defer="proyecto" class="w-full appearance-none cursor-pointer rounded-xl border border-gray-300 dark:border-neutral-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-300 dark:focus:ring-indigo-600 dark:focus:border-indigo-400 px-3 py-2.5 pr-8 bg-white dark:bg-neutral-800 text-gray-900 dark:text-gray-100 shadow-sm transition hover:border-indigo-400">
+                                            <option value="">-- Seleccione --</option>
+                                            @if ($proyecto && !$this->proyectosOptions->contains('codigo_nombre', $proyecto))
+                                                <option value="{{ $proyecto }}">{{ $proyecto }}</option>
+                                            @endif
+                                            @foreach ($this->proyectosOptions as $proyectoOption)
+                                                <option value="{{ $proyectoOption->codigo_nombre }}">{{ $proyectoOption->codigo_nombre }}</option>
+                                            @endforeach
+                                        </select>
+                                        <span class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-gray-400 text-[10px]">▼</span>
+                                    </div>
                                     @error('proyecto') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                                 </div>
                                 <div>
@@ -371,7 +497,7 @@
                             <h3 class="text-xl font-semibold mt-6 mb-4 text-indigo-600 dark:text-indigo-400">Detalles de los Ítems</h3>
                             <div class="overflow-x-auto rounded shadow bg-gray-50 dark:bg-neutral-800 mb-4">
                                 <table class="min-w-full divide-y divide-gray-200 dark:divide-neutral-700">
-                                    <thead class="bg-gray-100 dark:bg-neutral-900">
+                                    <thead class="bg-indigo-50 dark:bg-neutral-800 border-b-2 border-indigo-500/60">
                                         <tr>
                                             <th class="px-3 py-2 text-left text-xs font-medium text-gray-600 dark:text-gray-200 uppercase w-[15%]">Tipo</th>
                                             <th class="px-3 py-2 text-left text-xs font-medium text-gray-600 dark:text-gray-200 uppercase w-[30%]">Serial / Placa / Descripción</th>
@@ -381,7 +507,7 @@
                                             <th class="px-3 py-2 w-[5%]"></th>
                                         </tr>
                                     </thead>
-                                    <tbody class="divide-y divide-gray-200 dark:divide-neutral-700">
+                                    <tbody class="divide-y divide-gray-100 dark:divide-neutral-800">
                                         @foreach ($detalles as $index => $detalle)
                                             <tr wire:key="detalle-row-{{ $index }}" class="bg-white dark:bg-neutral-800 hover:bg-gray-50 dark:hover:bg-neutral-700">
                                                 <td class="px-3 py-2">
@@ -571,7 +697,7 @@
                     {{-- FOOTER DEL MODAL PRINCIPAL --}}
                     <div x-ref="footer" class="absolute inset-x-0 bottom-0 bg-gray-50 dark:bg-neutral-800 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse sm:gap-3 rounded-b-lg border-t border-gray-200 dark:border-neutral-700 z-30">
                         <button type="submit" form="salidaForm" class="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 dark:hover:bg-indigo-500">
-                            Guardar
+                            {{ $editingId ? 'Actualizar' : 'Guardar' }}
                         </button>
                         <button wire:click="closeModal" type="button" class="mt-3 sm:mt-0 px-4 py-2 bg-gray-300 dark:bg-neutral-600 text-gray-700 dark:text-gray-200 rounded hover:bg-gray-400 dark:hover:bg-neutral-500">
                             Cancelar

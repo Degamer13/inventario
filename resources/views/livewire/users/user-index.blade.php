@@ -37,7 +37,7 @@
     {{-- Tabla --}}
     <div class="overflow-x-auto rounded shadow bg-white dark:bg-neutral-800">
         <table class="min-w-full divide-y divide-gray-200 dark:divide-neutral-700">
-            <thead class="bg-gray-100 dark:bg-neutral-900">
+            <thead class="bg-gradient-to-r from-indigo-600 to-indigo-500 dark:from-indigo-800 dark:to-indigo-700 text-white">
                 <tr>
                     <th class="px-6 py-3 text-left text-sm font-medium text-gray-600 dark:text-gray-200 uppercase">Nombre</th>
                     <th class="px-6 py-3 text-left text-sm font-medium text-gray-600 dark:text-gray-200 uppercase">Email</th>
@@ -45,7 +45,7 @@
                     <th class="px-6 py-3 text-right">Acciones</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-gray-200 dark:divide-neutral-700">
+            <tbody class="divide-y divide-gray-100 dark:divide-neutral-800">
                 @forelse($users as $user)
                     <tr class="bg-white dark:bg-neutral-800 hover:bg-gray-50 dark:hover:bg-neutral-700">
                         <td class="px-4 py-2">{{ $user->name }}</td>
