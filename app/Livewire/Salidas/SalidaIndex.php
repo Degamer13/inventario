@@ -560,6 +560,7 @@ class SalidaIndex extends Component
             ]);
         }
     }
+    //gogo
 
     /**
      * Abre el modal en modo edición con los datos de una salida existente.
