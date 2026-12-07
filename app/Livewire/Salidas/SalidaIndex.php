@@ -837,6 +837,7 @@ class SalidaIndex extends Component
         ->values(),
 ]);
     }
+    //hello
 
     public function exportPdf($salidaId)
     {
