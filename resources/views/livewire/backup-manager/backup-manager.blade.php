@@ -80,7 +80,7 @@
     {{-- Tarjeta Inferior: Tabla de Historial --}}
     <div class="overflow-hidden rounded shadow bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-700">
         <table class="min-w-full divide-y divide-gray-200 dark:divide-neutral-700">
-            <thead class="bg-gray-100 dark:bg-neutral-950 text-gray-600 dark:text-gray-200 uppercase font-bold text-xs">
+            <thead class="bg-gradient-to-r from-indigo-600 to-indigo-500 dark:from-indigo-800 dark:to-indigo-700 text-white">
                 <tr>
                     <th class="px-4 py-3 text-left">Nombre del Archivo</th>
                     <th class="px-4 py-3 text-left">Fecha y Hora</th>

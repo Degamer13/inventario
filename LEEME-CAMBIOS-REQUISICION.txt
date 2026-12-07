@@ -1,0 +1,83 @@
+==========================================================
+CAMBIOS AL MÓDULO DE REQUISICIONES Y SALIDAS — 02/12/2026
+Sistema InventaSys (Fabweld / Sarcos Porras)
+==========================================================
+
+QUÉ SE MODIFICÓ
+---------------
+1. CAMPO "TIPO DE REQUISICIÓN" -> ahora se llama "EMPRESAS"
+   (en el formulario, en el filtro del listado, en la columna del
+   listado y en el detalle de la requisición).
+
+2. PROYECTO POR RENGLÓN: en la tabla de ítems de la requisición se
+   agregó una columna "PROYECTO" justo al lado de "CERT. CALIDAD".
+   Cada renglón tiene su selector con la lista de proyectos
+   (código - nombre) cargada según la empresa seleccionada.
+
+3. CENTRO DE COSTOS AUTOMÁTICO: al seleccionar un proyecto en un
+   renglón, el campo "Centro de Costos" se llena solo con el código
+   asignado a ese proyecto (campo de solo lectura).
+
+4. UNIDAD SOLICITANTE AUTOMÁTICA: se llena sola con el nombre de la
+   persona que inició sesión en el sistema (campo de solo lectura).
+   Al editar se conserva el valor original guardado.
+
+5. ARRIBA SOLO QUEDAN: Empresas, Fecha y Prioridad. Centro de Costos
+   y Unidad Solicitante bajaron junto a la tabla de ítems.
+
+6. LISTADO ORDENADO EN CARPETAS POR PROYECTO (todos los roles):
+   - REQUISICIONES: renglones separadores por proyecto (📁 Proyecto)
+     + nuevo filtro "Filtrar por Proyecto".
+   - NOTAS DE SALIDA: igual, renglones separadores por proyecto
+     + filtro "Proyecto (Todos)".
+
+7. NOTAS DE SALIDA:
+   - El campo Proyecto del formulario ahora es un selector con el
+     catálogo de proyectos (código - nombre).
+   - Las notas de salida son SOLO del administrador: los roles
+     planificador, procura y user NO tienen acceso (ni verlas).
+
+8. PDF DE LA REQUISICIÓN: cada renglón muestra su proyecto
+   (PROYECTO: código - nombre) y la cabecera resume los proyectos.
+
+ARCHIVOS NUEVOS
+---------------
+app/Models/Proyecto.php
+database/migrations/2026_12_02_000001_create_proyectos_table.php
+database/migrations/2026_12_02_000002_add_proyecto_to_detalles_requisicion_table.php
+database/seeders/ProyectoSeeder.php
+database/seeders/SalidasAccesosSeeder.php
+database/seeders/PermisosRolesSeeder.php  (permisos completos de los 4 roles)
+
+ARCHIVOS MODIFICADOS
+--------------------
+app/Livewire/Requisiciones/RequisicionIndex.php
+app/Livewire/Salidas/SalidaIndex.php
+app/Models/DetalleRequisicion.php
+resources/views/livewire/requisiciones/requisicion-index.blade.php
+resources/views/livewire/salidas/salida-index.blade.php
+resources/views/pdf/requisicion.blade.php
+
+CÓMO APLICAR EN OTRO EQUIPO / RESPALDO
+--------------------------------------
+1. Copie los archivos en su carpeta del proyecto respetando las rutas.
+2. Con MySQL encendido ejecute en la terminal del proyecto:
+
+     php artisan migrate --force
+     php artisan db:seed --class=ProyectoSeeder --force
+     php artisan db:seed --class=SalidasAccesosSeeder --force
+     php artisan db:seed --class=PermisosRolesSeeder --force
+
+   (el último seeder deja los permisos de admin, planificador, procura
+   y user exactamente como están en el sistema actual, con las notas de
+   salida SOLO para el administrador; los seeders de permisos limpian la
+   caché automáticamente, así los cambios se ven de inmediato)
+
+3. Recargue la página del sistema.
+
+CATÁLOGO DE PROYECTOS (tabla "proyectos")
+-----------------------------------------
+La lista viene del PDF entregado (código = número de la fila).
+El centro de costos de cada proyecto = su código.
+Para corregir la lista: edite database/seeders/ProyectoSeeder.php y
+vuelva a ejecutar el db:seed (usa updateOrCreate, no duplica).

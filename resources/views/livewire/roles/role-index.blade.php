@@ -34,17 +34,17 @@
             </button>
         </div>
     @endif
-    <div class="overflow-x-auto rounded shadow bg-white dark:bg-neutral-900">
+    <div class="overflow-x-auto rounded-2xl shadow-lg ring-1 ring-gray-200 dark:ring-neutral-700 bg-white dark:bg-neutral-900">
         <table class="min-w-full divide-y divide-gray-200 dark:divide-neutral-700">
-            <thead class="bg-gray-100 dark:bg-neutral-950">
+            <thead class="bg-gradient-to-r from-indigo-600 to-indigo-500 dark:from-indigo-800 dark:to-indigo-700 text-white">
                 <tr>
-                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-600 dark:text-gray-200 uppercase">Rol</th>
-                    <th class="px-4 py-2 text-right">Acciones</th>
+                    <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider">Rol</th>
+                    <th class="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider">Acciones</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-gray-200 dark:divide-neutral-700">
+            <tbody class="divide-y divide-gray-100 dark:divide-neutral-800">
                 @forelse($roles as $role)
-                    <tr class="bg-white dark:bg-neutral-900 hover:bg-gray-50 dark:hover:bg-neutral-800">
+                    <tr class="bg-white dark:bg-neutral-900 even:bg-gray-50/70 dark:even:bg-neutral-800/50 hover:bg-indigo-50 dark:hover:bg-neutral-800 transition-colors">
                         <td class="px-4 py-2">{{ $role->name }}</td>
                         <td class="px-4 py-2 text-right">
                             <div class="flex justify-end space-x-1">

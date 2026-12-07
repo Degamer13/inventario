@@ -74,56 +74,65 @@ new #[Layout('components.layouts.auth')] class extends Component {
 }; ?>
 
 <div class="flex flex-col gap-6">
-    <x-auth-header :title="__('Log in to your account')" :description="__('Enter your email and password below to log in')" />
+    {{-- Logo y título --}}
+    <div class="flex flex-col items-center gap-3 text-center">
+        <span class="h-20 w-20 rounded-2xl bg-white shadow-lg ring-1 ring-gray-200 dark:ring-neutral-700 flex items-center justify-center overflow-hidden p-1.5">
+            <img src="{{ asset('logo.jpg') }}" alt="Logo" class="max-h-full max-w-full object-contain" />
+        </span>
+        <div>
+            <h1 class="text-2xl font-extrabold text-gray-900 dark:text-gray-100">InventaSys</h1>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Inicia sesión en tu cuenta para continuar</p>
+        </div>
+    </div>
 
     <!-- Session Status -->
     <x-auth-session-status class="text-center" :status="session('status')" />
 
-    <form method="POST" wire:submit="login" class="flex flex-col gap-6">
+    <form method="POST" wire:submit="login" class="flex flex-col gap-5">
         <!-- Email Address -->
         <flux:input
             wire:model="email"
-            :label="__('Email address')"
+            :label="__('Correo electrónico')"
             type="email"
             required
             autofocus
             autocomplete="email"
-            placeholder="email@example.com"
+            placeholder="correo@ejemplo.com"
         />
 
         <!-- Password -->
         <div class="relative">
             <flux:input
                 wire:model="password"
-                :label="__('Password')"
+                :label="__('Contraseña')"
                 type="password"
                 required
                 autocomplete="current-password"
-                :placeholder="__('Password')"
+                :placeholder="__('Contraseña')"
                 viewable
             />
 
             @if (Route::has('password.request'))
                 <flux:link class="absolute end-0 top-0 text-sm" :href="route('password.request')" wire:navigate>
-                    {{ __('Forgot your password?') }}
+                    {{ __('¿Olvidaste tu contraseña?') }}
                 </flux:link>
             @endif
         </div>
 
         <!-- Remember Me -->
-        <flux:checkbox wire:model="remember" :label="__('Remember me')" />
+        <flux:checkbox wire:model="remember" :label="__('Recuérdame')" />
 
         <div class="flex items-center justify-end">
-            <flux:button variant="primary" type="submit" class="w-full" data-test="login-button">
-                {{ __('Log in') }}
+            <flux:button variant="primary" type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-700 hover:to-indigo-600 shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all !rounded-xl !py-3" data-test="login-button">
+                {{ __('Iniciar sesión') }}
             </flux:button>
         </div>
     </form>
 
     @if (Route::has('register'))
         <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-zinc-600 dark:text-zinc-400">
-            <span>{{ __('Don\'t have an account?') }}</span>
-            <flux:link :href="route('register')" wire:navigate>{{ __('Sign up') }}</flux:link>
+            <span>{{ __('¿No tienes una cuenta?') }}</span>
+            <flux:link :href="route('register')" wire:navigate>{{ __('Regístrate') }}</flux:link>
         </div>
     @endif
 </div>
