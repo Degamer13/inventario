@@ -823,19 +823,18 @@ class SalidaIndex extends Component
     'salidasAgrupadas' => $salidasAgrupadas,
     // El filtro muestra TODOS los proyectos del catálogo (aunque no
     // tengan salidas aún) más los valores antiguos guardados.
-   'proyectosFiltro' => Proyecto::where('activo', true)
-    ->orderByRaw('CAST(codigo AS UNSIGNED)')
-    ->get()
-    ->map(fn ($proyecto) => $proyecto->codigo_nombre)
-    ->concat(
-        Salida::whereNotNull('proyecto')
-            ->where('proyecto', '!=', '')
-            ->distinct()
-            ->pluck('proyecto')
-    )
-    ->filter()
+    'proyectosFiltro' => Proyecto::where('activo', true)
+        ->orderByRaw('CAST(codigo AS UNSIGNED)')
+        ->get()
+        ->map->codigo_nombre
+        ->concat(
+            Salida::whereNotNull('proyecto')
+                ->where('proyecto', '!=', '')
+                ->distinct()
+                ->pluck('proyecto')
+        )
 
-    ->values(),
+        ->values(),
 ]);
     }
     //hello
@@ -875,4 +874,4 @@ class SalidaIndex extends Component
         );
     }
 }
-
+//hola
